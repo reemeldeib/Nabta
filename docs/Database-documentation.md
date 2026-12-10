@@ -1,7 +1,9 @@
 # Nabta — PostgreSQL Database Documentation
 ## Scope and sources
 
-Phase 4 supplies local SQL, demonstration seeds, integrity tests and database documentation. It does not connect the frontend, deploy or execute against remote Supabase. Existing frontend files remain unchanged.
+The project owner reports the initial database/Auth setup and both Phase 6 migrations deployed, with hosted SQL suites returning 502 PASS, 78 PASS/one expected onboarding SKIP, and 524 PASS. Phase 6 provides four public RPCs, 34 authenticated actions and 16 read resources. The agent did not execute remote SQL; real Auth/REST validation is prepared but unexecuted, and frontend files remain unchanged. See [Backend architecture](Backend-architecture.md), [API documentation](API-documentation.md), [Authorization matrix](Authorization-matrix.md) and [Backend validation](Backend-validation-results.md).
+
+The data dictionary below preserves the initial table definitions and records the additive Phase 6 scan fields separately. Use all three ordered migrations as the technical source of truth. Phase 4 testing/security statements are historical evidence; Phase 6 policies and tests supersede its deny-all access assumptions.
 
 Read sources: all 32 pages of `docs/Nabta.pdf` (text extraction plus visual process/swimlane images on pp.26–27), the complete `ERD-specification.md`, all six frontend files, existing API/database/testing documents. The original 19-entity ERD and an updated visual ERD were NOT present; their exact attributes/connectors cannot be independently audited. The written 22-entity specification is the available design baseline. The report defines business intent; frontend calculations are prototype evidence, not validated agriculture or finance.
 
@@ -33,7 +35,7 @@ Supabase PostgreSQL hosts the schema; Supabase Auth owns existing `auth.users`. 
 | `task_checklist` | Required/optional preparation or post-operation task with exactly one scan/mission parent. |
 | `tank_load` | Append-only safe load/refill event, product, batch, tank, timestamp and assigned Executor. |
 
-There are **51 foreign-key constraints**, including composite constraints. The only composite primary key is `contract_machine(contract_id, machine_id)`. All foreign keys use ON DELETE RESTRICT; historical parents and Auth users cannot be silently removed. All 22 tables enable RLS.
+After Phase 6 there are **52 public foreign-key constraints** and **233 public columns**. The business composite primary key remains `contract_machine(contract_id, machine_id)`. All public FKs retain ON DELETE RESTRICT. All 22 public tables retain RLS. An additional private infrastructure table `nabta_private.rpc_request` has seven columns, two FKs and composite primary key `(actor_id,request_key)`; it is not a new domain entity and has no client grants.
 
 ## Units, dates and configuration
 
@@ -463,6 +465,17 @@ CHECK (NOT covered_by_contract OR contract_id IS NOT NULL);
 ```
 
 ### `scan`
+
+
+Phase 6 additive scan attributes (existing rows remain NULL; no historical operation is rewritten):
+
+| Attribute | Type | Requirement / reference | Meaning |
+| --- | --- | --- | --- |
+| `rejected_by` | `uuid` | Nullable; composite FK `(rejected_by,farm_id) → profiles(user_id,farm_id)` | Actual authenticated Owner rejecting the schedule |
+| `rejected_at` | `timestamptz` | Nullable | Rejection instant |
+| `rejection_note` | `text` | Nullable | Nonblank reason required with rejection identity/time |
+
+`scan_rejection_complete` permits either all three NULL, or all present/nonblank while status is cancelled. The backend binds the reviewer to auth.uid(). This is in migration `20261210000300_backend_workflows.sql`, not a rewrite of the initial definition below.
 
 Owner-approved drone scan and optional previous-scan/mission links.
 
@@ -936,7 +949,7 @@ Status values are lowercase snake_case throughout SQL, seeds and diagrams. All c
 | alert | open/acknowledged/resolved; resolution requires assigned Executor, time and nonblank note; resolved rows are immutable |
 | contract_machine | reserved/active/completed/cancelled; all noncancelled date ranges exclude overlaps, including across farms |
 
-The SQL verifies recorded actors' current role, activity and farm at relevant mutations. **This does not authenticate a caller**: only a later RPC using auth.uid() can prove the logged-in user performed the action. No client is granted access in this phase, so this missing authenticated interface is closed rather than bypassable through the Data API.
+The original triggers verify recorded actors' role/activity/farm and remain enabled. Phase 6 additionally binds RPC actions to auth.uid(), rechecks the active trusted profile, enforces role/farm/assignment/state and rejects direct client writes. Privileged SQL Editor actions are not treated as authenticated user actions. Farm-specific SELECT and safe RPC projections are described in the authorization matrix.
 
 Farm layout permits under-allocation during onboarding but never allows child totals to exceed a parent. Seeds allocate exactly 1,000 feddans without rounding drift. Farm-scoped advisory locks plus parent locks serialize layout edits. High-contention/multi-connection behavior still needs native PostgreSQL testing and consistent future RPC lock order with deadlock/serialization retry handling.
 
@@ -956,21 +969,29 @@ Reporting should aggregate item-level events first, then join plans or loads, to
 
 Financial projections (20% reduction, 25,000 EGP/feddan/year, 7,000 EGP/worker/month, fleet throughput, buyout, maintenance) remain assumptions. Payments capture demonstration obligations/settlements, not a general accounting ledger. Split/partial payments, pilot credit allocation, refunds, tax, automated ownership transfer and daily rental billing require next-phase decisions and authenticated functions. The report's pilot credit must not be silently counted twice. Maintenance with contract_id must match an equipment assignment and its service date.
 
-## Security foundation
+## Security foundation — Phase 6
 
-All 22 tables explicitly ENABLE ROW LEVEL SECURITY. They have **zero policies**. Table and owned-identity-sequence grants are revoked from PUBLIC, anon, authenticated **and service_role**. No frontend SDK credential or secret was introduced. The SQL Editor owner can seed/review data as a privileged administrative role; that does not represent successful client authorization.
+All 22 application tables retain RLS, with 22 internal backend policies and 22 authenticated SELECT policies. Client writes/sequence privileges remain denied. Anonymous and service roles have no Nabta table/RPC access. Financial column grants are narrow; planning RPCs return budgets/prices only to planning roles, contracts/payments/payback only to Owners, and assigned Executor projections omit financial fields.
 
-Internal functions live in unexposed `nabta_private`, use SECURITY INVOKER, pin search_path to pg_catalog, and fully qualify application tables. Schema usage/function execution is denied to application roles, including service_role. No SECURITY DEFINER function or public RPC exists. PostgreSQL's global PUBLIC EXECUTE default cannot be removed with a per-schema default REVOKE. This migration explicitly revokes its entire private function batch; future migrations must repeat explicit revocation. Private-schema usage remains denied. Unrelated objects and global default privileges in managed schemas are not swept or changed.
+Four public SECURITY DEFINER RPCs and eight scoped RLS predicates are owned by dedicated NOLOGIN/NOINHERIT/NOBYPASSRLS `nabta_backend`, with search_path pinned to pg_catalog and fully qualified references. It has explicit table rights/policies, not business-table ownership or a bypass role. Only postgres has membership; clients cannot SET ROLE into it. Schema CREATE is revoked after migration. Private integrity functions stay invoker-only and are not granted to clients. New role-specific default privileges deny PUBLIC function execution; managed-role defaults are unchanged.
 
-Next phase must add least-privilege table grants, farm-scoped SELECT policies, safe onboarding/invitation and role provisioning, and authenticated action RPCs. Prefer no direct writes for approvals/execution; RPCs must bind actors to auth.uid(), enforce role/farm, lock affected rows consistently, and handle retries. Never trust role/farm supplied as user metadata or frontend form inputs. If future functions need SECURITY DEFINER, use a dedicated constrained owner, safe search_path, explicit EXECUTE allowlists and authorization checks. A service-role key is not a frontend solution.
+Hosted compatibility uses one additional postgres-owned stable SECURITY DEFINER bridge, nabta_private.current_user_id(), containing only SELECT auth.uid(). It pins search_path=pg_catalog, denies PUBLIC/anon/authenticated/service_role execution, and explicitly grants only nabta_backend. Backend functions use this bridge; no managed Auth-schema grants or managed/client-role memberships are required. Ordinary authenticated RLS policies retain supported direct auth.uid() calls. A read-only hosted_preflight.sql checks administrative/catalog prerequisites before either Phase 6 migration; live hosted behavior is still unverified.
+
+The record-specific can_maintenance predicate is installed in the authorization migration, not deferred to workflows. Access requires an own-farm service contract or an uncontracted service on a farm-owned machine. Historical assignments that make a machine visible never grant another farm's maintenance. The maintenance RPC uses the same predicate and keeps non-Owner costs hidden.
+
+auth.uid() and trusted profiles determine identity, activity, role and farm. Request payloads cannot override them. Profile provisioning is administrative; new Owners may register a farm only after trusted profile creation. No public self-promotion/membership edit or secret-bearing frontend configuration is introduced. Private schemas must not be exposed through the Data API.
+
+The private replay table uses RLS/FORCE RLS, no client grants, immutable receipts and composite actor/farm integrity. Every successful logical command has one stable request key/receipt; failed commands roll back. See the API contract for retry handling and native-concurrency limitations.
 
 ## Indexes
 
-SQL creates 30 explicit supporting/partial indexes plus 55 automatic PK/UNIQUE/exclusion indexes (85 total in local PostgreSQL). Run the validation catalog output for the authoritative runtime inventory. Indexes cover farm/role lookup, scoped schedules/status lists, time-ordered readings/events, mission/plan children, references and busy-machine uniqueness. Composite unique constraints also support FK targets and request/event deduplication. Optimize later from real query plans rather than claiming all possible future filters are indexed.
+The initial schema created 30 explicit supporting/partial indexes and 55 automatic constraint indexes. Phase 6 adds one partial open-alert uniqueness index: **86 public indexes** total, plus the private receipt primary-key index. The new generated-quantity CHECK prevents a positive tiny rate/area from rounding to zero. Run the validation catalog output for the authoritative runtime inventory. Indexes cover farm/role lookup, scoped schedules/status lists, time-ordered readings/events, mission/plan children, references and busy-machine uniqueness. Composite unique constraints also support FK targets and request/event deduplication. Optimize later from real query plans rather than claiming all possible future filters are indexed.
 
-## Seed execution and review order
+## Historical initial setup and seed order
 
-1. Review `supabase/migrations/20261210000100_initial_schema.sql`, then manually execute it ONCE as the SQL Editor owner against the clean application schema.
+**The existing project, including both Phase 6 migrations, is reported installed. Do not rerun migrations or seeds.** Use the [testing guide](Testing-guide.md#manual-live-auth-and-api-validation) for the next manual API checks. The following is the historical fresh-database procedure:
+
+1. Review `supabase/migrations/20261210000100_initial_schema.sql`, then manually execute it ONCE only for a genuinely fresh isolated database.
 2. Review/execute `supabase/seed.sql`. It creates no Auth records and can run independently: Delta Farm, exact 6/24 layout, 7 crops, 99 crop-stage-product targets, 3 products, one drone/three robots, four representative contracts, assignments, payments and maintenance.
 3. Run `supabase/tests/schema_validation.sql`. Catalog/layout/security cases execute; operational cases clearly SKIP until profiles/history exist.
 4. Later create four distinct real demo Auth accounts through Supabase Authentication. In `seed_authenticated_demo.sql`, replace only the four email placeholders, then review/execute it as owner. It resolves real Auth IDs, never inserts passwords/auth.users, never reassigns existing profiles, and aborts atomically for missing/wrong accounts.
@@ -978,14 +999,14 @@ SQL creates 30 explicit supporting/partial indexes plus 55 automatic PK/UNIQUE/e
 
 Both seeds lock their own demo operation and skip the entire transaction's inserts if its marker already exists. They are safe repeat no-ops for a complete successful prior seed, **not repair/upsert scripts** for edited or partially imported fixtures. A collision or exception rolls the transaction back; do not delete originals to force it through. After a SQL Editor error, issue ROLLBACK before retrying a corrected, reviewed file. See [Supabase setup guide](Supabase-setup-guide.md) for detailed UI and migration-history instructions.
 
-## SQL implementation versus deferred operations
+## SQL implementation versus remaining integration
 
-Implemented: relational/FK/farm integrity; statuses and basic state transitions; recorded-actor role checks; approval order; preparation/load/quantity guards; snapshots; nonoverlapping reservations; historical append-only protection; explicit RLS/grant lockdown; seed histories; test scripts.
+Implemented in Phase 6: trusted context, farm/role/assignment read policies; Owner onboarding and layout; planting history/calendar; approved/prepared persisted scan simulation; draft/review/budget/revision handling; item/robot/Executor assignment; preparation, ordered loading/refills, simulated doses/telemetry, alerts and partial/full completion; historical reports/comparisons/touch-up suggestions; scoped fleet/contract/payment/maintenance reads; labelled payback projections; request replay and transactional locks. Full contracts are in API documentation.
 
-Deferred: authenticated caller binding; farm RLS policies and API grants; Owner onboarding/farm creation RPC; staff invitations/role assignment; complete crop-calendar recalculation before each work date; concurrent authorization/master-config locking; deterministic multi-product item/batch execution and retry-return semantics; sensor ingestion; live telemetry/battery safeguards and physical calibration; report views/RPCs and economic baselines; billing/pilot credits and ownership transfer; frontend integration; remote deployment and professor-facing links. No backend integration or hardware operation is claimed complete.
+The database remains authoritative when these APIs are connected. Still pending: frontend Auth/session/API integration, real Auth/PostgREST verification, native multi-session/load tests, administrative invitation/provisioning tooling, calibrated agronomy/real hardware, geographic topology, economic control baselines, billing/credit/refund processing, automated ownership transfer, receipt retention and a fuller audit/event model. No payment processing, real hardware operation or remote Phase 6 deployment is claimed.
 
 ## Validation evidence and limitations
 
-See `docs/Database-validation-results.md` for actual executed versus prepared tests. Database scripts always ROLLBACK their fixtures; identity counters can still advance. SQL tests do not validate GPS topology, agronomic correctness or physical hardware. RLS is a deny-all foundation; authorized farm/role access tests become meaningful only when next-phase policies exist. Supabase-specific Auth/PostgREST integration and multi-session concurrency require later testing on local Supabase/native PostgreSQL, then an explicitly approved remote environment.
+[Phase 4 validation results](Database-validation-results.md) are preserved historical baseline evidence. The original `schema_validation.sql` is unchanged; its old deny-all and 51-FK expectations no longer describe Phase 6. Use `authorization_validation.sql` and `backend_workflow_validation.sql` after the new migrations, following [Backend validation results](Backend-validation-results.md).
 
-The original/updated visual ERDs remain unavailable for comparison. Machine capacity (2,000 kg), normalized reading cutoffs, statuses for unspecified training/maintenance/planting, partial invoice summary, snapshot/denormalized columns and reservation cancellation semantics are explicit Phase 4 design decisions, listed in [Database design changes](Database-design-changes.md).
+The new suites simulate SQL roles/JWT claims, preserve fixtures with ROLLBACK and do not create real Auth accounts. Sequence counters may advance. Live Auth/PostgREST and native multi-session behavior remain unverified. Initial/updated visual source ERDs were unavailable; the supplied written specification/report and actual SQL were reviewed. Full assumptions and frontend discrepancies remain in [Database design changes](Database-design-changes.md); Phase 6's additional schema decisions are in Backend architecture.

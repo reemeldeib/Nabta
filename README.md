@@ -1,5 +1,5 @@
 # Nabta
-Precision Agriculture Management System. Phase 4 adds a local PostgreSQL/Supabase schema, secure database foundations, demonstration seeds, SQL integrity tests and ERDs. The frontend remains the existing browser-only prototype; authentication/API integration and remote SQL execution have not been performed.
+Precision Agriculture Management System. The project owner reports the initial database/Auth setup and both Phase 6 migrations are deployed on hosted Supabase. Reported live SQL results: 502 authorization PASS, 78 workflow PASS with one expected onboarding SKIP, and 524 final authorization PASS. The agent has not executed remote SQL or API tests. The existing frontend remains a browser-only prototype until API integration.
 
 ## Run locally
 
@@ -25,9 +25,9 @@ Nabta/
 │   ├── api.js              # Inactive data access placeholder
 │   └── simulation.js       # Drone scans, robot runs, tank loads and timers
 ├── supabase/
-│   ├── migrations/         # 20261210000100_initial_schema.sql (review before execution)
+│   ├── migrations/         # Initial schema plus ordered authorization/workflow migrations
 │   ├── functions/          # Future Edge Functions; currently a placeholder
-│   ├── tests/              # schema_validation.sql; rollback-safe integrity checks
+│   ├── tests/              # Read-only hosted preflight, authorization/workflow suites, historical baseline
 │   ├── seed.sql            # Independent demo configuration; no Auth users required
 │   └── seed_authenticated_demo.sql  # Later real-Auth-dependent simulated history
 ├── docs/
@@ -57,19 +57,41 @@ The four personas remain Mahmoud (owner), Dr. Omar (manager), Mostafa (operator)
 
 Edit `frontend/styles.css` for layout and styling. Existing `:root` variables control the presentation-board palette; `data-theme="light"` or `data-theme="dark"` on the root selects a theme. Phone components retain their fixed palette. Dynamic markup, including existing per-element inline styles and SVG icons, remains in `app.js`; the static shell and brand SVG remain in `index.html`. These details are preserved to avoid visual changes.
 
-## Database Phase 4
+## Backend Phase 6
 
-The migration defines 22 application tables plus references to external Supabase `auth.users`. It includes 51 foreign-key constraints, historical plan/price/area snapshots, approval/preparation/execution guards, actual application events, lease-overlap exclusions and explicit RLS on every table. Zero client policies/grants are enabled; the frontend remains unable to access these records until a reviewed later authorization migration.
+The domain remains 22 public tables, now 233 columns/52 foreign keys with RLS. A separate private receipt table prevents request replay from duplicating operations. Four public RPCs (`nabta_context`, `nabta_command`, `nabta_read`, `nabta_payback`) provide 34 role-checked actions and 16 scoped read resources. All direct client writes remain denied.
 
-Start with [Database documentation](docs/Database-documentation.md), [design changes](docs/Database-design-changes.md) and the [manual Supabase guide](docs/Supabase-setup-guide.md). **Review `supabase/migrations/20261210000100_initial_schema.sql` first.** Only after approval, manually run that complete file once in the correct project's SQL Editor, followed by `supabase/seed.sql` and the validation script. Do not disable RLS or execute the authenticated seed before its four actual Auth accounts exist.
+The backend supports Owner-approved scans, Executor preparation, persisted deterministic readings, versioned plans, Manager/Owner approvals, assigned robot missions, ordered product loading/refills, incremental actual application, pause/alerts/corrections, partial/full reporting, follow-up comparisons/touch-up recommendations and Owner-only commercial projections. Hardware/financial assumptions stay labelled demonstration data; no payment processing is implemented.
 
-The independent seed has Delta Farm (1,000 feddans, six blocks/24 zones), seven crops/99 stage-product targets, three products, four machines and representative commercial records. Agricultural readings, limits, prices and financial projections remain demonstration assumptions. The separate authenticated seed resolves actual user IDs by email; it never creates Auth passwords or invents deployed users.
+Start with [Authorization matrix](docs/Authorization-matrix.md), [API contract](docs/API-documentation.md), [Backend architecture](docs/Backend-architecture.md), [Setup guide](docs/Backend-setup-guide.md) and [Executed validation](docs/Backend-validation-results.md).
 
-See [database validation results](docs/Database-validation-results.md) for executed local checks and their limits. No remote schema, deployment, secret configuration or Git commit/push was performed by Phase 4.
+Historical Phase 6 SQL installation order (now reported completed; **do not rerun migrations**):
 
-## Future backend work
+1. Read-only `supabase/tests/hosted_preflight.sql`; resolve BLOCKED rows and complete MANUAL configuration checks.
+2. `supabase/migrations/20261210000200_authorization.sql`
+3. `supabase/tests/authorization_validation.sql`
+4. `supabase/migrations/20261210000300_backend_workflows.sql`
+5. `supabase/tests/backend_workflow_validation.sql`, then authorization regression again.
 
-Next: Supabase Auth, trusted onboarding/role provisioning, farm-specific grants/RLS, authenticated transaction functions, persistent simulation/reporting and frontend API integration. [API documentation](docs/API-documentation.md) remains a planning reference. No SDK or authentication/persistence is active in the frontend; its demo state still resets on reload. Separate hosted frontend/API/database review links remain future work.
+The corrected authorization migration uses a private postgres-owned auth.uid() wrapper; backend needs no managed Auth-schema grants or managed/client role membership. Record-specific maintenance isolation applies from that first migration. Local restricted-permission validation passed 502 authorization checks, 80 workflow checks and 524 final authorization checks; actual hosted Auth/PostgREST behavior is still unverified. See the validation report for fingerprints and test conditions.
+
+The next manual test is the interactive Windows PowerShell runner, requiring no external dependencies:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-live-api.ps1
+```
+
+It prompts for the project URL/key and masked passwords, checks real Auth sessions and read-only RPC access, then signs out only its own test sessions. It never changes business data. Hosted API execution remains pending; see [running instructions and coverage](docs/Testing-guide.md#manual-live-auth-and-api-validation).
+
+**Do not reset or rerun the initial migration/seeds.** No migration was remotely applied, committed or pushed by the agent. New RPCs require normal authenticated user sessions, not privileged frontend keys. Private schemas must stay unexposed.
+
+## Existing database references
+
+[Database documentation](docs/Database-documentation.md), [design changes](docs/Database-design-changes.md) and [ERDs](docs/Updated-ERD.md) describe the data model. The initial seeds remain unchanged. `schema_validation.sql` and its [Phase 4 evidence](docs/Database-validation-results.md) are historical; their deny-all access assertions are superseded by the new suites.
+
+## Next frontend integration
+
+Connect Supabase Auth/session lifecycle, trusted context, role/assignment views, pending approvals, RPC retry UUIDs, persisted history and simulation-step polling. Replace transient browser-authoritative state only in the next phase. Do not use the unrestricted persona selector as authorization, or copy a service-role key/password into JavaScript. Live Auth/PostgREST, native concurrent/load testing and later deployment/review links remain pending.
 
 `.gitignore` excludes local environment files, secrets, private keys, Supabase metadata and optional tooling output. Example environment files must contain placeholders only. Privileged service-role keys and database passwords must stay server-side. Ignore rules do not remove previously tracked credentials.
 

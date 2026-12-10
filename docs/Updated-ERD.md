@@ -1,6 +1,6 @@
 # Nabta — Implemented Database ERD
 
-Generated from `supabase/migrations/20261210000100_initial_schema.sql`, including the later ALTER TABLE definitions. SQL is authoritative. `auth_users` represents existing external `auth.users(id)`; it is not an application table.
+Generated from `supabase/migrations/20261210000100_initial_schema.sql`, including its ALTER TABLE definitions and Phase 6 migration `20261210000300_backend_workflows.sql` (scan rejection evidence/FK). Combined SQL is authoritative. The private RPC receipt is infrastructure and is documented separately in Backend architecture. `auth_users` represents existing external `auth.users(id)`; it is not an application table.
 
 Each connector represents ONE foreign-key constraint, including composite references. Labels name the child-side foreign-key columns other than repeated `farm_id`. PK/FK labels mark all key components. Dotted connectors are non-identifying reference notation; the composite-key junction remains explicitly marked PK/FK.
 
@@ -158,6 +158,9 @@ erDiagram
         text status "required"
         timestamptz created_at "required"
         uuid request_key "required"
+        uuid rejected_by FK "nullable"
+        timestamptz rejected_at "nullable"
+        text rejection_note "nullable"
     }
     zone_reading {
         bigint reading_id PK "generated"
@@ -337,6 +340,7 @@ erDiagram
     mission ||..o{ tank_load : "mission_id"
     profiles ||..o{ tank_load : "loaded_by"
     mission |o..o{ scan : "related_mission_id"
+    profiles |o..o{ scan : "rejected_by"
 ```
 
 For readable module views use the four `ERD-*.md` files.

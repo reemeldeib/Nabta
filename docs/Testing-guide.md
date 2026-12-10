@@ -2,7 +2,9 @@
 
 ## Scope
 
-Validate the browser demo in a current Chrome or Edge browser. No authentication, API or database tests apply yet. No test dependencies are required by the application.
+Validate the browser demo in a current Chrome or Edge browser. No frontend authentication/API integration is active. No test dependencies are required by the application.
+
+Phase 4 adds separate database checks in `supabase/tests/schema_validation.sql`. Run them after reviewing/applying the migration and independent seed in an isolated administrative environment. Operational cases explicitly skip until the authenticated seed exists. The script rolls back fixtures. See [Database validation results](Database-validation-results.md) for executed local PostgreSQL/WASM checks and limitations, and [Supabase setup guide](Supabase-setup-guide.md) for later manual execution. The browser regression results below are prior-phase evidence; Phase 4 did not rerun or modify the frontend.
 
 ## Manual regression walkthrough
 

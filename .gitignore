@@ -1,0 +1,40 @@
+# Environment variables, credentials and Supabase local metadata.
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!.env.*.example
+!*.env.example
+.envrc
+.secrets/
+secrets/
+credentials.json
+credentials.*.json
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env*
+
+# Private keys and certificates.
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Optional tooling, build output and test artifacts.
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.dump
+
+# Local OS/editor files.
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp

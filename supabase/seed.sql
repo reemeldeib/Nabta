@@ -1,0 +1,3 @@
+-- Seed placeholder. Intentionally contains no SQL statements.
+-- Add development-only sample records after schema and RLS migrations exist.
+-- Current demo fixtures remain in frontend/app.js.

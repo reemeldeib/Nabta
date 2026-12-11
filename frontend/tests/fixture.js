@@ -85,5 +85,5 @@ export async function createFixture(log) {
       }
     };
   }
-  return {db,query,client,ids,sessions,offline,drops,calls,errors,requests};
+  return {db,query,client,ids,sessions,offline,drops,calls,errors,requests,asUser};
 }

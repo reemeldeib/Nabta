@@ -133,5 +133,6 @@ html[lang=ar] .hd h2{line-height:1.65;font-size:18px}html[lang=ar] .hero .n{line
 html[lang=ar] .tabs button{font-size:10px;line-height:1.7}html[lang=ar] .side h2{line-height:1.6}
 html[lang=ar] .fld,html[lang=ar] .row,html[lang=ar] .error,html[lang=ar] .idle{line-height:1.85}
 html[dir=rtl] .map{direction:ltr}html[dir=rtl] .map button{direction:rtl}
+.surface-links{display:flex;flex-wrap:wrap;gap:8px;padding:10px max(4vw,16px);background:#10291c}.surface-links a{color:#dce9dd;text-decoration:none;font-size:12px;border-radius:6px;padding:6px 12px}.surface-links a[aria-current],.surface-links a:hover{background:#30583c;color:white}
 html[dir=rtl] .pair small{margin-left:0;margin-inline-start:2px}html[dir=rtl] .track li.ph{letter-spacing:normal}
 @media(max-width:480px){.top .in{gap:12px}.brand{order:0;flex:1;max-width:100%}.brand svg{width:38px;height:38px}.who{order:2}.who:empty{display:none}.phone{height:min(820px,calc(100dvh - 200px))}html[lang=ar] .brand p{font-size:11px}html[lang=ar] .tabs button{font-size:9px}}

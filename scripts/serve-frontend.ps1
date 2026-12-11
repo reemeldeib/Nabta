@@ -1,11 +1,24 @@
 #Requires -Version 5.1
 <# Local development only. Serves frontend files on loopback; no SQL/API proxy. #>
 [CmdletBinding()]
-param([ValidateRange(1024,65535)][int]$Port = 8000, [switch]$Tests, [string]$PGlitePath = '')
+param([ValidateRange(1024,65535)][int]$Port = 8000, [switch]$Tests, [string]$PGlitePath = '', [switch]$Production)
 $ErrorActionPreference = 'Stop'
 $frontendRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\frontend'))
+if ($Production) {
+    if ($Tests) { throw 'Production and Tests modes cannot be combined.' }
+    $frontendRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dist'))
+    if (-not [IO.File]::Exists((Join-Path $frontendRoot 'index.html'))) { throw 'Run node scripts/build-explorers.cjs first.' }
+}
 $prefix = $frontendRoot.TrimEnd('\') + '\'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$responseHeaders = "X-Content-Type-Options: nosniff`r`nReferrer-Policy: strict-origin-when-cross-origin`r`n"
+if ($Production) {
+    $deploymentConfig = Get-Content -LiteralPath (Join-Path $repoRoot 'vercel.json') -Raw | ConvertFrom-Json
+    $responseHeaders = ''
+    foreach ($entry in $deploymentConfig.headers[0].headers) {
+        if ($entry.key -ne 'Cache-Control') { $responseHeaders += ('{0}: {1}' -f $entry.key,$entry.value) + "`r`n" }
+    }
+}
 $fixtures = @{
     'initial.sql'='supabase\migrations\20261210000100_initial_schema.sql'
     'authorization.sql'='supabase\migrations\20261210000200_authorization.sql'
@@ -40,6 +53,8 @@ try {
             } else {
                 $relative = [Uri]::UnescapeDataString($parts[1].Split('?')[0]).TrimStart('/')
                 if ($relative -eq '') { $relative = 'index.html' }
+                elseif ($relative.EndsWith('/')) { $relative += 'index.html' }
+                elseif ($relative -in @('backend','database')) { $relative += '/index.html' }
                 $target = [IO.Path]::GetFullPath((Join-Path $frontendRoot $relative))
                 $extension = [IO.Path]::GetExtension($target).ToLowerInvariant()
                 if ($Tests -and $relative.StartsWith('__fixtures/')) {
@@ -64,7 +79,7 @@ try {
                 }
             }
             if ($status -ne '200 OK') { $body = [Text.Encoding]::UTF8.GetBytes($status) }
-            $headers = "HTTP/1.1 $status`r`nContent-Type: $contentType`r`nContent-Length: $($body.Length)`r`nConnection: close`r`nCache-Control: no-store`r`nX-Content-Type-Options: nosniff`r`nReferrer-Policy: strict-origin-when-cross-origin`r`n`r`n"
+            $headers = "HTTP/1.1 $status`r`nContent-Type: $contentType`r`nContent-Length: $($body.Length)`r`nConnection: close`r`nCache-Control: no-store`r`n" + $responseHeaders + "`r`n"
             $bytes = [Text.Encoding]::ASCII.GetBytes($headers)
             $stream.Write($bytes,0,$bytes.Length)
             if ($parts[0] -ne 'HEAD') { $stream.Write($body,0,$body.Length) }

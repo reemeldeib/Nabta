@@ -18,6 +18,8 @@ Sign in with the existing account's actual password: owner@nabta.example, manage
 
 The public project URL and publishable key are centralized in frontend/supabase-client.js. No service-role/secret key or administrative credential is present.
 
+The three interfaces are **[/](http://localhost:8000/)** (application), **[/backend/](http://localhost:8000/backend/)** (API explorer) and **[/database/](http://localhost:8000/database/)** (database explorer). Restart any previously running local server to load the new routes. The explorers share the existing per-tab sign-in and language preference when navigating in the same tab. Documentation is public; actual reads require an active provisioned account. Mutation commands are documented but cannot execute inside the explorers. Existing accounts retain their normal application permissions.
+
 Use the compact **عربي / EN** button inside the phone's page header, beside the profile icon, or in the login header. Arabic mirrors the workspace and localizes controls, messages, units and reports. Each tab remembers its language after refresh; switching preserves forms and sessions and sends no database request. Saved names/notes retain their original text. See the [language completion report](docs/Language-support.md).
 
 ## Integrated workflow
@@ -30,6 +32,10 @@ Use the compact **عربي / EN** button inside the phone's page header, beside 
 The four public RPCs are nabta_context, nabta_command, nabta_read and nabta_payback. All 34 command kinds and 16 read resources are connected. An explicit-column RLS-protected Data API query retrieves Executor task history. Commands have UUID replay protection and duplicate-submit guards; uncertain outcomes retain their original request for Retry. Refresh and controlled polling synchronize accounts. Automatic simulation controls request backend steps, never fabricate data.
 
 ## Tests and documentation
+
+For explorer checks, start the same test server and open `/tests/explorers.html`. The explorer suite uses actual isolated PostgreSQL with a synthetic Auth/HTTP adapter, not mock production responses. See the [completion report and executed test evidence](docs/Explorer-completion-report.md).
+
+Prepare a curated static deployment with `node scripts/build-explorers.cjs`. `vercel.json` selects its `dist` output; no packages, SQL execution or privileged credentials are required by the build. See the [Vercel guide](docs/Vercel-deployment-guide.md), [Backend explorer](docs/Backend-explorer.md), [Database explorer](docs/Database-explorer.md) and [professor access guide](docs/Professor-access-guide.md). No new SQL migration or reviewer account is introduced.
 
 Start the isolated browser tests:
 
@@ -80,4 +86,4 @@ supabase/
 
 No Vercel/public deployment, backend reset, Auth recreation, commit or push was performed. Do not rerun already applied migrations or seeds. The original schema_validation.sql remains historical Phase 4 evidence; use the current authorization/workflow suites for Phase 6.
 
-Real Auth/HTTP validation and the live multi-account workflow still require the project owner's manual execution. Later deployment should publish static application assets over HTTPS, configure Auth URLs/security headers, exclude test fixtures, privately provide demo credentials and add authenticated read-only API/database explorers. Real hardware, calibrated agronomy, billing, invitations and a realized-savings baseline remain outside this phase.
+The authenticated read-only API/database explorers and curated HTTPS deployment configuration are implemented. Hosted signed-in explorer checks and Vercel publication still require manual verification; two anonymous hosted read probes returned HTTP 401/SQLSTATE 42501, without changing data. Follow the deployment and professor guides above. Real hardware, calibrated agronomy, billing, invitations and a realized-savings baseline remain outside this phase.

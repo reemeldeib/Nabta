@@ -2,6 +2,8 @@
 
 Date: December 10, 2026. Scope: local database design, SQL, seeds, documentation and validation only. **No SQL was executed against the remote Supabase project.**
 
+Historical Phase 4 checkpoint: statements about unchanged frontend files and pending authorization apply to that phase. Later hosted SQL deployment/results are owner-reported in [Backend validation](Backend-validation-results.md), and the subsequent integrated UI/local test evidence is in [Frontend testing](Frontend-testing-guide.md). Do not use this historical suite as the current authorization acceptance test.
+
 ## A. Work completed
 
 Implemented a transactional, one-time PostgreSQL migration for the supplied 22-entity model, Supabase Auth references, constraints/indexes, integrity triggers, historical snapshots and deny-by-default database access. Added independent and real-Auth-dependent demo seeds, rollback-safe validation, a complete data dictionary, five SQL-derived Mermaid ERDs, source/calculation discrepancies and beginner manual execution instructions.

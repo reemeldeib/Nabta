@@ -1,8 +1,10 @@
 # Nabta — Manual Supabase Setup Guide
 
-## Current status and scope
+## Historical Phase 4 status and scope
 
-Phase 4 files are local and ready for **review**. The agent has not connected to, modified or executed SQL against the remote project. Follow these steps only after reviewing/approving the SQL. Do not connect the frontend yet. Keep Data API enabled, automatic grants disabled, and automatic RLS enabled; the migration explicitly protects its own tables regardless of those defaults.
+This is the original installation guide. The project owner now reports the database/seeds/Auth setup and both Phase 6 migrations already deployed. **Do not repeat the installation on the existing project.** Current setup is described in [Backend setup](Backend-setup-guide.md); the integrated frontend and its manual hosted verification are described in [Frontend testing](Frontend-testing-guide.md). The instructions below preserve the Phase 4 checkpoint.
+
+At that checkpoint, Phase 4 files were local and ready for **review**. The agent had not connected to, modified or executed SQL against the remote project. The following sequence applies to an initial reviewed installation only. The later Phase 8 frontend uses the authorization/workflow migrations, not the Phase 4 deny-all configuration alone. Keep Data API enabled, automatic grants disabled, and automatic RLS enabled; the migration explicitly protects its own tables regardless of those defaults.
 
 ## 1. Review the correct project and migration
 

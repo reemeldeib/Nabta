@@ -2,13 +2,15 @@
 
 Date: 10 December 2026. Status: both corrected Phase 6 migrations and SQL validation are now **reported successfully executed on hosted Supabase by the project owner**. The agent executed the local tests below, not the hosted deployment/tests. Real Auth/REST testing remains unexecuted; the interactive PowerShell runner is prepared.
 
+**Phase 8 note, 11 December 2026:** this report preserves the Phase 6 validation and file fingerprints. The frontend has since been integrated and tested locally with an Auth double: 71 browser/SQL assertions PASS across all 34 command kinds. Earlier statements below about unchanged frontend files describe the Phase 6 checkpoint only. Current code/evidence is in [Frontend integration](Frontend-integration.md) and [Frontend testing](Frontend-testing-guide.md). Phase 8 preserves all deployed SQL/seeds and the live API script; hosted Auth/API execution remains unverified.
+
 Hosted-compatibility correction: the two unexecuted Phase 6 migrations were corrected directly. A narrow postgres-owned Auth identity wrapper replaces backend-role Auth grants/direct calls. Maintenance uses record-specific isolation from the first migration, with the same predicate in the RPC. The hosted privilege review and new read-only preflight are documented in the setup guide. The fingerprints and counts below supersede the earlier Phase 6 versions.
 
 ## 1. Implemented functionality
 
 The backend supports the complete Scan → Map → Plan → Manager review → Owner budget approval → Apply → Report workflow. It includes trusted user context, controlled farm onboarding/layout, planting history and stage checks, approved/prepared drone scans, persisted deterministic readings, draft/revised plans, snapshotted quantities/costs, assigned robot missions, ordered loading/refills, persisted incremental application, interruptions/corrections, partial/full completion, follow-up comparisons, touch-up recommendations, fleet/maintenance/commercial reads and assumed payback projections.
 
-Four public RPCs expose 34 command actions and 16 read resources. Hardware behavior is simulated; operational rows and transaction handling are real PostgreSQL operations. The frontend remains unchanged and is not connected to these RPCs yet.
+Four public RPCs expose 34 command actions and 16 read resources. Hardware behavior is simulated; operational rows and transaction handling are real PostgreSQL operations. The frontend was unchanged at the Phase 6 checkpoint; its later integration is documented in the Phase 8 note above.
 
 ## 2. Files created or modified
 
@@ -153,7 +155,7 @@ The agent executed Windows PowerShell 5.1 syntax parsing and ten offline mocked 
 
 ## 8. Tests not executed
 
-The agent executed no remote preflight/migration/query; the owner-reported hosted SQL successes are recorded separately above. Real Supabase Auth login/refresh/sign-out/JWT authenticity, HTTP/PostgREST, remote schema-cache behavior, a second real farm, native concurrency/load, frontend integration and hardware tests remain unexecuted. Hosted DDL compatibility is now reported successful, while managed-platform runtime/API behavior is still pending. PostgreSQL 15/16 compatibility was reviewed, not locally executed; the restricted local runtime is PostgreSQL 17.5. The unchanged historical schema_validation.sql is not a Phase 6 acceptance suite.
+The agent executed no remote preflight/migration/query; the owner-reported hosted SQL successes are recorded separately above. Real Supabase Auth login/refresh/sign-out/JWT authenticity, HTTP/PostgREST, remote schema-cache behavior, a second real farm, native concurrency/load, live frontend integration and hardware tests remain unexecuted. Phase 8 local frontend/SQL checks are recorded separately. Hosted DDL compatibility is now reported successful, while managed-platform runtime/API behavior is still pending. PostgreSQL 15/16 compatibility was reviewed, not locally executed; the restricted local runtime is PostgreSQL 17.5. The unchanged historical schema_validation.sql is not a Phase 6 acceptance suite.
 
 ## 9. Known limitations
 
@@ -166,9 +168,9 @@ The agent executed no remote preflight/migration/query; the owner-reported hoste
 - Private request receipts have no automatic retention/archival policy. Broader auditing, production monitoring and disaster recovery/failover testing remain future work.
 - No real payments, refunds, pilot-credit accounting or automatic ownership transfer is implemented.
 
-## 10. Remaining frontend integration
+## 10. Frontend integration hand-off (Phase 6 checkpoint)
 
-Replace persona/local-state authority with real Supabase sessions and nabta_context; implement sign-in/out/refresh and role/task views. Wire the four RPCs and permitted projections, discover authorized IDs, display stored workflow/history, and use fresh UUIDs per new action with identical UUID retries after uncertain responses. Add pending approvals/preparation/loading/correction views, persisted polling and authenticated simulation-step timers/controls. Handle SQLSTATE errors, stale stages, partial outcomes and cost visibility. Keep privileged credentials out of the browser. Test each real account against the matrix after manual migration review.
+This hand-off is now implemented in Phase 8: real SDK sessions and trusted context, role/task views, the four RPCs and permitted projections, discovered IDs, stored histories, UUID retry protection, preparation/loading/correction views, polling and backend simulation controls. The local frontend suite uses an Auth double and unchanged SQL. Test each real account against the authorization matrix and complete the manual live walkthrough before deployment; those hosted results remain unclaimed.
 
 ## 11. Exact migration execution order
 
@@ -180,6 +182,6 @@ The following is the historical installation sequence, **now reported completed 
 4. Review and manually run corrected **20261210000300_backend_workflows.sql**.
 5. Run **backend_workflow_validation.sql**.
 6. Rerun **authorization_validation.sql** as the final regression.
-7. Record results/migration history, verify Data API configuration and test actual authenticated API calls before integrating the frontend.
+7. Record results/migration history, verify Data API configuration and test actual authenticated API calls before accepting the integrated frontend for deployment.
 
 Do not rerun the initial migration or seeds, reset the database, recreate the existing Auth accounts or run the historical baseline as a current security suite. See the [setup guide](Backend-setup-guide.md) for complete queries, preflight, failure handling and migration tracking. The agent has performed only the local steps documented above.

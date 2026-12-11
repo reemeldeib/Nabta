@@ -132,4 +132,4 @@ Record each successful manual migration's version, local SHA-256, project, time 
 | RPC missing from Data API | Confirm whole migration committed, public remains exposed and schema cache refreshed. Do not expose the private schema. |
 | Stage changed after approval | Finish/revise/reapprove according to the actual remaining work; do not force the cached old growth stage. |
 
-Next phase integrates session lifecycle, authorized views, pending approvals, errors/retries, persisted polling and simulation-step controls into the unchanged frontend. Deployment/real payments/hardware are outside this phase.
+Phase 8 now implements session lifecycle, authorized views, pending approvals, errors/retries, polling and backend simulation-step controls in the existing frontend. Use [Frontend testing](Frontend-testing-guide.md) for local startup and manual hosted verification; migrations remain unchanged. Public deployment, real payments and hardware remain outside this phase.

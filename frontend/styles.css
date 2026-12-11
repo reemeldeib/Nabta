@@ -103,3 +103,35 @@ main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 40px;display:grid
 .pair .map{padding:6px;gap:2px}.pair .map button{height:28px;font-size:8px}
 .h3{font:700 15px 'Maven Pro',sans-serif;margin:4px 2px 0}
 .track li.ph{display:block;padding:12px 12px 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+
+/* Integration states extend the existing phone, cards, map and navigation. */
+.fld input:not([type=range]):not([type=checkbox]),.fld textarea{width:100%;border:1.5px solid #cfdcd2;border-radius:10px;padding:9px 10px;font:inherit;background:#fff;color:#17241c;min-height:44px}
+.fld textarea{resize:vertical;min-height:80px}.fld input:focus-visible,.sel:focus-visible{outline:3px solid #d9a62e;outline-offset:1px}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset>.btn,fieldset>.btn2{margin-top:8px}fieldset:disabled{opacity:.65}
+.btn2:disabled,.mini:disabled{opacity:.5;cursor:not-allowed}.map button:disabled{cursor:default;opacity:1}.map button{height:50px}
+.checkline{display:flex;gap:9px;align-items:flex-start;padding:12px 14px;font-size:13px}.checkline input{width:20px;height:20px;accent-color:#1f6b3a;flex:none}
+.password-input{display:flex;gap:8px;align-items:center}.password-input input{flex:1}.password-input .mini{padding:8px}
+.login-body form>.btn{margin-top:14px}.login-body .hero{margin-bottom:10px}.login-body{padding-top:12px}
+.error{border:1.5px solid #e1a19b;border-radius:12px;background:#fbe7e5;color:#8d251e;padding:12px 14px;font-size:13px;overflow-wrap:anywhere}
+.expand{border:1px solid #dfe6e0;border-radius:14px;background:#fff;padding:10px}.expand summary{cursor:pointer;font-weight:600;padding:4px}.expand[open]>form,.expand[open]>.idle{margin-top:10px}
+.badge{display:inline-block;border-radius:8px;background:#e9efe8;padding:3px 7px;font-size:11px;white-space:normal;text-transform:capitalize}
+.row .v{white-space:normal;max-width:44%;font-size:13px;overflow-wrap:anywhere}.row>div:first-child{flex:1}.row span{overflow-wrap:anywhere}
+.picker{background:#fff;border-radius:12px;border:1px solid #dfe6e0}.who .account{display:flex;gap:9px;align-items:center;color:white}.who .account b,.who .account small{display:block}.who .account small{color:#c3d6c8;font-size:12px}.who>.btn2{width:auto;min-height:44px;padding:8px 12px}
+.hd>.btn2{width:auto;min-width:44px;padding:8px}.task-card form{padding:0 10px 10px}.task-card fieldset>.card:empty{display:none}
+.side .fine{max-width:600px}.bd .h3{line-height:1.4}.bd output{display:block;font-weight:600}.toast{pointer-events:none}
+.hd small,.hd h2,.side h2{overflow-wrap:anywhere}
+@media(max-width:480px){.top{padding:16px}.brand p{font-size:12px}.who{width:100%}.who .account{flex:1}main{padding-top:18px;gap:28px}.phone{width:min(390px,94vw);height:min(820px,calc(100dvh - 178px));min-height:570px}.scr{border-radius:30px}.phone{border-radius:40px}.bd{padding-left:12px;padding-right:12px}}
+
+/* Shared English/Arabic layout; operational map positions stay geographically stable. */
+.hd .language-toggle{flex:none;width:auto;min-width:42px;min-height:40px;padding:4px 8px;border:1.5px solid #cfdcd2;border-radius:10px;background:#fff;color:#1f6b3a;font-size:12px;font-weight:700;line-height:1.4}
+.who button{text-align:start}.v{text-align:end}.obj{border-left:0;border-inline-start:3px solid var(--gold);padding:4px 0;padding-inline-start:14px}
+.leg i{margin-right:0;margin-inline-end:4px}.who .dot{margin-left:0;margin-inline-start:4px}.map button.sel::after{right:auto;inset-inline-end:4px}
+input[type=email],input[type=password],input[type=number],input[type=date],input[type=datetime-local],input[name=password]{direction:ltr;text-align:start}
+.row b,.row span,.hero small,.hero p,.side h2,.account b{unicode-bidi:plaintext}
+html[lang=ar] body,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .hero .n,html[lang=ar] .hd small,html[lang=ar] .h3{font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif}
+html[lang=ar] .hd h2{line-height:1.65;font-size:18px}html[lang=ar] .hero .n{line-height:1.6;font-size:25px}
+html[lang=ar] .tabs button{font-size:10px;line-height:1.7}html[lang=ar] .side h2{line-height:1.6}
+html[lang=ar] .fld,html[lang=ar] .row,html[lang=ar] .error,html[lang=ar] .idle{line-height:1.85}
+html[dir=rtl] .map{direction:ltr}html[dir=rtl] .map button{direction:rtl}
+html[dir=rtl] .pair small{margin-left:0;margin-inline-start:2px}html[dir=rtl] .track li.ph{letter-spacing:normal}
+@media(max-width:480px){.top .in{gap:12px}.brand{order:0;flex:1;max-width:100%}.brand svg{width:38px;height:38px}.who{order:2}.who:empty{display:none}.phone{height:min(820px,calc(100dvh - 200px))}html[lang=ar] .brand p{font-size:11px}html[lang=ar] .tabs button{font-size:9px}}

@@ -2,7 +2,7 @@
 
 ## Scope and current status
 
-The project owner reports that the initial database/Auth setup and both Phase 6 authorization/workflow migrations are deployed, with successful hosted SQL validation. The agent's executed evidence remains local; real Auth/REST tests are prepared in scripts/test-live-api.ps1 but have not run against hosted Supabase. The browser prototype is unchanged and still uses transient state until integration.
+The project owner reports that the initial database/Auth setup and both Phase 6 authorization/workflow migrations are deployed, with successful hosted SQL validation. Phase 8 now connects the existing vanilla frontend to those functions through the official Supabase client. The agent's executed evidence remains local; real Auth/REST tests still need manual execution. See [Frontend integration](Frontend-integration.md) for session isolation, idempotency, synchronization and the unchanged backend boundary, and [Frontend testing](Frontend-testing-guide.md) for actual evidence.
 
 Backend operations use Supabase Auth, the existing Data API, PostgreSQL RPCs, RLS and the existing integrity triggers. No Express/React server or Edge Function is necessary for this version. PostgreSQL functions perform real persistent transactions; hardware behavior alone is simulated.
 
@@ -89,6 +89,6 @@ The domain remains 22 public tables, now 233 columns, 52 FKs and 86 indexes. The
 
 ## Remaining work
 
-Both migrations are reported applied; do not rerun them. Manually run the prepared live API script following the testing guide, then integrate the frontend with session lifecycle, RPC errors, retry UUIDs, role/task views, persisted history and polling. Administrative staff provisioning/invitations, billing, calibrated agronomy, geometry validation, automatic scheduling, a broader audit trail, receipt archival and native multi-session/load testing remain outside this phase.
+Both migrations are reported applied; do not rerun them. Frontend session lifecycle, RPC forms/errors, retry UUIDs, role/task views, stored history and polling are now implemented and locally tested. Manually run the prepared live API script and full frontend walkthrough before deployment. Administrative provisioning/invitations, billing, calibrated agronomy, geometry validation, automatic scheduling, broader auditing, receipt archival and native multi-session/load testing remain outside this phase.
 
 The original ERDs document the initial business structure; the updated scan rejection relationship is noted in the current ERDs. The private receipt is described here rather than presented as another domain entity.

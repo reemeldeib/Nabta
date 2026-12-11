@@ -2,7 +2,9 @@
 
 ## Scope
 
-Validate the browser demo in a current Chrome or Edge browser. No frontend authentication/API integration is active. No test dependencies are required by the application.
+Phase 8 connects the vanilla frontend to real Supabase Auth and the reviewed backend. Use [Frontend testing guide](Frontend-testing-guide.md) for local startup, isolated browser/SQL results and the complete manual multi-account walkthrough. [Frontend integration](Frontend-integration.md) documents architecture, gaps and deployment preparation. Historical browser-prototype walkthroughs below predate authentication and are not instructions for the current application.
+
+The [language completion report](Language-support.md) documents Arabic/English coverage for login and all 18 tabs, state-preserving switching, original database text and the executed local bilingual checks.
 
 Phase 4 adds separate database checks in `supabase/tests/schema_validation.sql`. Run them after reviewing/applying the migration and independent seed in an isolated administrative environment. Operational cases explicitly skip until the authenticated seed exists. The script rolls back fixtures. See [Database validation results](Database-validation-results.md) for executed local PostgreSQL/WASM checks and limitations, and [Supabase setup guide](Supabase-setup-guide.md) for later manual execution. The browser regression results below are prior-phase evidence; Phase 4 did not rerun or modify the frontend.
 
@@ -53,7 +55,7 @@ Local verification: Windows PowerShell 5.1 syntax parsing, ten entirely mocked r
 
 Auth transport references: [Supabase Auth endpoints](https://supabase.github.io/auth/), [API-key usage](https://supabase.com/docs/guides/getting-started/api-keys), [local sign-out and JWT expiry](https://supabase.com/docs/reference/javascript/auth-signout).
 
-## Manual regression walkthrough
+## Historical prototype regression walkthrough
 
 1. Open `frontend/index.html`. Check all four persona buttons and their tabs. Initially unavailable workflows should show waiting messages. Watch DevTools Console for errors.
 2. As Mahmoud, try an empty farm name, then change name, location, size, soil and irrigation. Confirm live zone sizes and block previews. Open Payback, switch both lease options, and move all three sliders. Return to Farm and add it.

@@ -1,98 +1,83 @@
 # Nabta
-Precision Agriculture Management System. The project owner reports the initial database/Auth setup and both Phase 6 migrations are deployed on hosted Supabase. Reported live SQL results: 502 authorization PASS, 78 workflow PASS with one expected onboarding SKIP, and 524 final authorization PASS. The agent has not executed remote SQL or API tests. The existing frontend remains a browser-only prototype until API integration.
 
-## Run locally
+Nabta is a vanilla JavaScript precision-agriculture application connected to Supabase Authentication, PostgreSQL RPCs and farm/role/assignment authorization. The original green/gold UI, phone presentation, tabs, cards and nutrient maps are retained. Hardware is simulated by the backend; operational records are persistent.
 
-Open `frontend/index.html` in a modern browser. No installation, framework, package manager, build step or environment variables are needed. For clipboard testing, use a localhost static server and allow clipboard access; direct-file behavior varies by browser.
+The project owner reports both Phase 6 migrations deployed successfully: **502 authorization PASS; 78 workflow PASS + one expected onboarding SKIP; 524 final authorization PASS**. These are reported SQL results. The agent has executed isolated local frontend/SQL tests, not hosted sign-in or live business-data mutations. The live API PowerShell script still has no recorded hosted result.
 
-If Python is installed, an optional server is:
+## Run locally on Windows
 
-```sh
-python -m http.server 8000 --directory frontend
+From this repository root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\serve-frontend.ps1
 ```
 
-Then open `http://localhost:8000`. Google Fonts requires internet access; system fonts are used when unavailable. Use a recent browser supporting the existing `light-dark()` CSS.
+Open **http://localhost:8000/**. No Node.js, Python, package manager or build step is required. Use a current Chrome/Edge browser and localhost/HTTPS, not file://. Supabase needs internet access; the official SDK is vendored and system fonts work if Google Fonts is unavailable. Ctrl+C stops the loopback development server.
 
-## Project layout
+Sign in with the existing account's actual password: owner@nabta.example, manager@nabta.example, operator@nabta.example or executor@nabta.example. Passwords are not supplied in the repository. Open fresh tabs or separate browser profiles for four independent users. Reload restores that tab's SDK session and retrieves its trusted profile and persisted records; it never changes your role from a persona button.
 
-```text
-Nabta/
-├── frontend/
-│   ├── index.html          # Existing shell and ordered script loading
-│   ├── styles.css          # Original CSS and responsive rules
-│   ├── app.js              # Demo state, calculations, screens and events
-│   ├── auth.js             # Inactive authentication placeholder
-│   ├── api.js              # Inactive data access placeholder
-│   └── simulation.js       # Drone scans, robot runs, tank loads and timers
-├── supabase/
-│   ├── migrations/         # Initial schema plus ordered authorization/workflow migrations
-│   ├── functions/          # Future Edge Functions; currently a placeholder
-│   ├── tests/              # Read-only hosted preflight, authorization/workflow suites, historical baseline
-│   ├── seed.sql            # Independent demo configuration; no Auth users required
-│   └── seed_authenticated_demo.sql  # Later real-Auth-dependent simulated history
-├── docs/
-│   ├── API-documentation.md
-│   ├── Database-documentation.md     # Complete SQL-derived data dictionary/rules
-│   ├── Database-design-changes.md    # ERD deviations and source/calculation audit
-│   ├── Database-validation-results.md
-│   ├── Updated-ERD.md                # Complete implemented Mermaid ERD
-│   ├── ERD-*.md                     # Four readable module views
-│   ├── Supabase-setup-guide.md       # Review and manual execution instructions
-│   ├── ERD-specification.md          # Original written design reference
-│   ├── Nabta.pdf                     # Original 32-page project report
-│   └── Testing-guide.md
-├── .gitignore
-└── README.md
+The public project URL and publishable key are centralized in frontend/supabase-client.js. No service-role/secret key or administrative credential is present.
+
+Use the compact **عربي / EN** button inside the phone's page header, beside the profile icon, or in the login header. Arabic mirrors the workspace and localizes controls, messages, units and reports. Each tab remembers its language after refresh; switching preserves forms and sessions and sends no database request. Saved names/notes retain their original text. See the [language completion report](docs/Language-support.md).
+
+## Integrated workflow
+
+- Owner: stored farm/layout, permitted onboarding, scan and budget approvals/rejections, histories, contracts/payments/fleet/maintenance, server payback projections and reports.
+- Manager: planting history/reference dates, configured stages/targets, maps, review/return/revision decisions and reports.
+- Operator: scan scheduling/approval tracking, persistent simulated readings, draft/revised/touch-up plans, item editing, approved mission assignment, execution/refills/alerts and actual reports.
+- Executor: assigned preparation/readiness, ordered product/tank instructions, safe load/refill confirmation, correction notes and task history, with protected finance excluded.
+
+The four public RPCs are nabta_context, nabta_command, nabta_read and nabta_payback. All 34 command kinds and 16 read resources are connected. An explicit-column RLS-protected Data API query retrieves Executor task history. Commands have UUID replay protection and duplicate-submit guards; uncertain outcomes retain their original request for Retry. Refresh and controlled polling synchronize accounts. Automatic simulation controls request backend steps, never fabricate data.
+
+## Tests and documentation
+
+Start the isolated browser tests:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\serve-frontend.ps1 -Port 8001 -Tests
 ```
 
-## Frontend boundaries
+Open http://localhost:8001/tests/index.html and click **Run isolated checks**. The optional PGlite test runtime loads from its public CDN, or use -PGlitePath for an extracted local package. The runner creates a disposable local database from the unchanged SQL files and uses synthetic Auth accounts; it does not contact the hosted project. **Latest run: 141 assertions PASS across all 34 command kinds, including all 18 tabs in both languages and occupied-drone approval recovery.** This is separate from real Supabase Auth/REST verification.
 
-`index.html` loads `styles.css`, then defers the classic scripts `simulation.js` and `app.js` in that order. Classic scripts keep direct-file use working without a build step. `auth.js` and `api.js` contain comments only and are not loaded yet.
-
-`app.js` retains the original private state and all 17 persona screens. It constructs the simulation with a state getter, rendering and notification callbacks, calculation helpers, and tank capacity. The getter is essential: restarting the demo replaces the state object. The simulation owns scan and robot intervals; reset stops both and clears the UI notification timeout.
-
-The four personas remain Mahmoud (owner), Dr. Omar (manager), Mostafa (operator), and Ahmed (executor). Their journey covers setup, crop targets, scan booking/prep, zone planning, review and budget approval, robot application, refills and clogs, reports, verification scans, touch-ups and subsequent rounds. Arabic/RTL executor mode and both payback models remain available.
-
-## Changing the design
-
-Edit `frontend/styles.css` for layout and styling. Existing `:root` variables control the presentation-board palette; `data-theme="light"` or `data-theme="dark"` on the root selects a theme. Phone components retain their fixed palette. Dynamic markup, including existing per-element inline styles and SVG icons, remains in `app.js`; the static shell and brand SVG remain in `index.html`. These details are preserved to avoid visual changes.
-
-## Backend Phase 6
-
-The domain remains 22 public tables, now 233 columns/52 foreign keys with RLS. A separate private receipt table prevents request replay from duplicating operations. Four public RPCs (`nabta_context`, `nabta_command`, `nabta_read`, `nabta_payback`) provide 34 role-checked actions and 16 scoped read resources. All direct client writes remain denied.
-
-The backend supports Owner-approved scans, Executor preparation, persisted deterministic readings, versioned plans, Manager/Owner approvals, assigned robot missions, ordered product loading/refills, incremental actual application, pause/alerts/corrections, partial/full reporting, follow-up comparisons/touch-up recommendations and Owner-only commercial projections. Hardware/financial assumptions stay labelled demonstration data; no payment processing is implemented.
-
-Start with [Authorization matrix](docs/Authorization-matrix.md), [API contract](docs/API-documentation.md), [Backend architecture](docs/Backend-architecture.md), [Setup guide](docs/Backend-setup-guide.md) and [Executed validation](docs/Backend-validation-results.md).
-
-Historical Phase 6 SQL installation order (now reported completed; **do not rerun migrations**):
-
-1. Read-only `supabase/tests/hosted_preflight.sql`; resolve BLOCKED rows and complete MANUAL configuration checks.
-2. `supabase/migrations/20261210000200_authorization.sql`
-3. `supabase/tests/authorization_validation.sql`
-4. `supabase/migrations/20261210000300_backend_workflows.sql`
-5. `supabase/tests/backend_workflow_validation.sql`, then authorization regression again.
-
-The corrected authorization migration uses a private postgres-owned auth.uid() wrapper; backend needs no managed Auth-schema grants or managed/client role membership. Record-specific maintenance isolation applies from that first migration. Local restricted-permission validation passed 502 authorization checks, 80 workflow checks and 524 final authorization checks; actual hosted Auth/PostgREST behavior is still unverified. See the validation report for fingerprints and test conditions.
-
-The next manual test is the interactive Windows PowerShell runner, requiring no external dependencies:
+The project owner can separately run the prepared read-only-business live API checks:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-live-api.ps1
 ```
 
-It prompts for the project URL/key and masked passwords, checks real Auth sessions and read-only RPC access, then signs out only its own test sessions. It never changes business data. Hosted API execution remains pending; see [running instructions and coverage](docs/Testing-guide.md#manual-live-auth-and-api-validation).
+No live API success is assumed. See:
 
-**Do not reset or rerun the initial migration/seeds.** No migration was remotely applied, committed or pushed by the agent. New RPCs require normal authenticated user sessions, not privileged frontend keys. Private schemas must stay unexposed.
+- [Frontend integration, architecture, files, gaps and deployment plan](docs/Frontend-integration.md)
+- [Actual frontend test evidence and complete manual multi-account walkthrough](docs/Frontend-testing-guide.md)
+- [Original feature inventory and integration/test traceability](docs/Feature-traceability-matrix.md)
+- [Testing guide and historical evidence](docs/Testing-guide.md)
+- [Backend API contract](docs/API-documentation.md), [authorization matrix](docs/Authorization-matrix.md), [backend architecture](docs/Backend-architecture.md)
+- [SQL validation evidence](docs/Backend-validation-results.md), [database documentation](docs/Database-documentation.md), [ERD](docs/Updated-ERD.md)
 
-## Existing database references
+## Repository layout
 
-[Database documentation](docs/Database-documentation.md), [design changes](docs/Database-design-changes.md) and [ERDs](docs/Updated-ERD.md) describe the data model. The initial seeds remain unchanged. `schema_validation.sql` and its [Phase 4 evidence](docs/Database-validation-results.md) are historical; their deny-all access assertions are superseded by the new suites.
+```text
+frontend/
+  index.html, styles.css    Existing visual shell and extended states
+  supabase-client.js       Public config and official SDK initialization
+  i18n.js                  Shared English/Arabic dictionary and locale formatting
+  auth.js, api.js           Sessions, trusted RPC service and request receipts
+  app.js, views.js          Dashboard controller and render-only pages
+  simulation.js             Authenticated backend step scheduling
+  vendor/                   Pinned Supabase SDK and MIT license
+  tests/                    Explicit isolated browser/PostgreSQL fixture runner
+scripts/
+  serve-frontend.ps1         Loopback development/test server
+  test-live-api.ps1          Manually invoked live Auth/read-only RPC checks
+supabase/
+  migrations/               Existing deployed schema/authorization/workflows
+  seed*.sql                 Existing demonstration seeds, preserved
+  tests/                    Existing SQL suites and historical baseline
+  functions/                Reserved for future reviewed server functions
+```
 
-## Next frontend integration
+## Deployment status
 
-Connect Supabase Auth/session lifecycle, trusted context, role/assignment views, pending approvals, RPC retry UUIDs, persisted history and simulation-step polling. Replace transient browser-authoritative state only in the next phase. Do not use the unrestricted persona selector as authorization, or copy a service-role key/password into JavaScript. Live Auth/PostgREST, native concurrent/load testing and later deployment/review links remain pending.
+No Vercel/public deployment, backend reset, Auth recreation, commit or push was performed. Do not rerun already applied migrations or seeds. The original schema_validation.sql remains historical Phase 4 evidence; use the current authorization/workflow suites for Phase 6.
 
-`.gitignore` excludes local environment files, secrets, private keys, Supabase metadata and optional tooling output. Example environment files must contain placeholders only. Privileged service-role keys and database passwords must stay server-side. Ignore rules do not remove previously tracked credentials.
-
-See [Testing guide](docs/Testing-guide.md) for validation results, a regression walkthrough and inherited limitations.
+Real Auth/HTTP validation and the live multi-account workflow still require the project owner's manual execution. Later deployment should publish static application assets over HTTPS, configure Auth URLs/security headers, exclude test fixtures, privately provide demo credentials and add authenticated read-only API/database explorers. Real hardware, calibrated agronomy, billing, invitations and a realized-savings baseline remain outside this phase.

@@ -1,7 +1,7 @@
 # Nabta — PostgreSQL Database Documentation
 ## Scope and sources
 
-The project owner reports the initial database/Auth setup and both Phase 6 migrations deployed, with hosted SQL suites returning 502 PASS, 78 PASS/one expected onboarding SKIP, and 524 PASS. Phase 6 provides four public RPCs, 34 authenticated actions and 16 read resources. The agent did not execute remote SQL; real Auth/REST validation is prepared but unexecuted, and frontend files remain unchanged. See [Backend architecture](Backend-architecture.md), [API documentation](API-documentation.md), [Authorization matrix](Authorization-matrix.md) and [Backend validation](Backend-validation-results.md).
+The project owner reports the initial database/Auth setup and both Phase 6 migrations deployed, with hosted SQL suites returning 502 PASS, 78 PASS/one expected onboarding SKIP, and 524 PASS. Phase 6 provides four public RPCs, 34 authenticated actions and 16 read resources. Phase 8 now integrates the frontend without changing those SQL files; see [Frontend integration](Frontend-integration.md). The agent did not execute remote SQL or real Auth/REST tests. Backend sources remain [architecture](Backend-architecture.md), [API](API-documentation.md), [authorization](Authorization-matrix.md) and [SQL validation](Backend-validation-results.md).
 
 The data dictionary below preserves the initial table definitions and records the additive Phase 6 scan fields separately. Use all three ordered migrations as the technical source of truth. Phase 4 testing/security statements are historical evidence; Phase 6 policies and tests supersede its deny-all access assumptions.
 
@@ -1003,7 +1003,7 @@ Both seeds lock their own demo operation and skip the entire transaction's inser
 
 Implemented in Phase 6: trusted context, farm/role/assignment read policies; Owner onboarding and layout; planting history/calendar; approved/prepared persisted scan simulation; draft/review/budget/revision handling; item/robot/Executor assignment; preparation, ordered loading/refills, simulated doses/telemetry, alerts and partial/full completion; historical reports/comparisons/touch-up suggestions; scoped fleet/contract/payment/maintenance reads; labelled payback projections; request replay and transactional locks. Full contracts are in API documentation.
 
-The database remains authoritative when these APIs are connected. Still pending: frontend Auth/session/API integration, real Auth/PostgREST verification, native multi-session/load tests, administrative invitation/provisioning tooling, calibrated agronomy/real hardware, geographic topology, economic control baselines, billing/credit/refund processing, automated ownership transfer, receipt retention and a fuller audit/event model. No payment processing, real hardware operation or remote Phase 6 deployment is claimed.
+The database remains authoritative through the integrated Phase 8 frontend. The agent executed local browser/SQL checks with an Auth double; real Auth/PostgREST verification and native multi-session/load tests remain pending. Other remaining work includes administrative invitation/provisioning tooling, calibrated agronomy/real hardware, geographic topology, economic control baselines, billing/credit/refund processing, automated ownership transfer, receipt retention and a fuller audit/event model. Hosted Phase 6 deployment is owner-reported; no payment processing or real hardware operation is claimed. See [Frontend testing](Frontend-testing-guide.md) for the precise evidence boundary.
 
 ## Validation evidence and limitations
 

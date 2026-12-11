@@ -3,26 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nabta interactive prototype</title>
+<title>Nabta · Farm workspace</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<!-- Ordered classic scripts preserve direct-file use without a build step. -->
+<!-- Official pinned SDK and ordered vanilla modules; serve over localhost or HTTPS. -->
+<script src="vendor/supabase-2.120.0.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="supabase-client.js" defer></script>
+<script src="api.js" defer></script>
+<script src="auth.js" defer></script>
 <script src="simulation.js" defer></script>
+<script src="views.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="brand">
     <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><path d="M5 30a18 18 0 0 1 36 0" fill="none" stroke="#d9a62e" stroke-width="2.5"/><path d="M23 30c0-9 5-15 13-17-1 9-6 15-13 17z" fill="#5fb36f"/><path d="M8 31c8-4 20-5 30-2" stroke="#9cc46b" stroke-width="3" fill="none"/><path d="M8 36c9-3 21-3 30 0" stroke="#2f8a4c" stroke-width="3" fill="none"/></svg>
-    <div><h1>Nabta</h1><p>Interactive prototype · the full journey, from adding the farm to the follow-up scan</p></div>
+    <div><h1>Nabta</h1><p>Precision agriculture · from scan to recorded application</p></div>
   </div>
-  <nav class="who" id="who" aria-label="Choose a persona"></nav>
+  <nav class="who" id="who" aria-label="Authenticated account"></nav>
 </div></header>
 <main>
-  <div class="stage"><div class="phone"><div class="scr" id="scr"></div></div></div>
+  <div class="stage"><div class="phone"><div class="scr" id="scr" aria-label="Nabta workspace"></div></div></div>
   <section class="side" id="side"></section>
 </main>
+<noscript><p class="error">Enable JavaScript to sign in to Nabta.</p></noscript>
 
 </body>
 </html>

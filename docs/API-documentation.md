@@ -2,7 +2,7 @@
 
 ## Status and transport
 
-Phase 6 defines a Supabase PostgreSQL backend in two additive migrations. The project owner reports both migrations successfully executed on hosted Supabase, with SQL suites returning 502 PASS, 78 PASS/one expected onboarding SKIP, and 524 PASS. These are owner-reported SQL results, not agent-executed API tests. The prepared [PowerShell live API runner](../scripts/test-live-api.ps1) remains unexecuted against hosted Supabase; see the [testing guide](Testing-guide.md#manual-live-auth-and-api-validation). Frontend auth.js/api.js remain placeholders; persona switching remains a demo.
+Phase 6 defines a Supabase PostgreSQL backend in two additive migrations. The project owner reports both migrations successfully executed on hosted Supabase, with SQL suites returning 502 PASS, 78 PASS/one expected onboarding SKIP, and 524 PASS. These are owner-reported SQL results, not agent-executed API tests. The prepared [PowerShell live API runner](../scripts/test-live-api.ps1) remains unexecuted against hosted Supabase. Phase 8 now connects the vanilla frontend through the official JavaScript client; its isolated browser/SQL tests use an Auth double, not live JWT/HTTP proof. See [Frontend integration](Frontend-integration.md) and [Frontend testing](Frontend-testing-guide.md).
 
 Public Data API RPCs live under `https://<PROJECT_REF>.supabase.co/rest/v1/rpc/<function>`. Supply the project's nonprivileged publishable/anon API key and the signed-in user's short-lived access token, plus `Content-Type: application/json`. Never use a service-role key/password in frontend code. No token, account password or project secret is included here.
 
@@ -291,9 +291,9 @@ All IDs are resolved within the caller's farm; unknown/out-of-scope objects prod
 | `payments` | Owner | None | Own payment records; read only, no payment processing. |
 | `maintenance` | Owner/Manager/Operator | None | Farm-relevant service records; only Owner receives costs. |
 
-## Examples for later client integration
+## Authenticated API request examples
 
-These examples are API contracts, not changes to the frontend. Use your authenticated session privately; do not copy access tokens or passwords into the repository.
+These examples illustrate the API contracts used by the integrated frontend. Use your authenticated session privately; do not copy access tokens or passwords into the repository.
 
 ```http
 POST /rest/v1/rpc/nabta_context
